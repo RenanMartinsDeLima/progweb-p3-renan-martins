@@ -1,0 +1,38 @@
+# Sobe os dois serviços com um comando: docker compose up --build
+services:
+  cliente-service:
+    build: ./cliente-service
+    init: true               # repassa o Ctrl+C e o "stop" ao Node, que para na hora
+    ports:
+      - "3101:3101"          # máquina:contêiner
+    volumes:
+      - dados-cliente:/dados # o banco sobrevive ao contêiner
+
+  ingresso-service:
+    build: ./ingresso-service
+    init: true
+    ports:
+      - "3102:3102"
+    volumes:
+      - dados-ingresso:/dados
+  filme-service:
+    build: ./filme-service
+    init: true
+    ports:
+      - "3103:3103"
+    volumes:
+      - dados-filme:/dados
+  sala-service:
+    build: ./sala-service
+    init: true
+    ports:
+      - "3104:3104"
+    volumes:
+      - dados-sala:/dados
+
+# Um volume por serviço: um banco por serviço
+volumes:
+  dados-cliente:
+  dados-ingresso:
+  dados-filme:
+  dados-sala:
