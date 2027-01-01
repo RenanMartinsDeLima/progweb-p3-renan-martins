@@ -1,4 +1,6 @@
 import { ingressoModel } from '../models/ingressoModel.js';
+import { clienteClient } from '../clients/clienteClient.js';
+import { salaClient } from '../clients/salaClient.js';
 import { erro } from '../utils/erro.js';
 import { inteiroPositivo } from '../utils/validar.js';
 
@@ -8,8 +10,14 @@ async function validar({ salaId, clienteId, assento }, id) {
     clienteId: inteiroPositivo(clienteId, 'clienteId'),
     assento: inteiroPositivo(assento, 'assento'),
   };
-  // Cliente e sala moram em outros serviços, com outros bancos. Se eles existem
-  // e se o assento cabe na sala só dará para conferir por HTTP (Semana 10).
+  // Regras que cruzam serviços: quem sabe são os outros. Perguntamos por HTTP.
+  const cliente = await clienteClient.buscarPorId(dados.clienteId);
+  if (!cliente) throw erro(422, 'Cliente informado não existe');
+  const sala = await salaClient.buscarPorId(dados.salaId);
+  if (!sala) throw erro(422, 'Sala informada não existe');
+  if (dados.assento > sala.capacidade) {
+    throw erro(422, `Assento inválido: a sala tem ${sala.capacidade} lugares`);
+  }
   const outro = await ingressoModel.buscarPorAssento(dados.salaId, dados.assento);
   if (outro && outro.id !== id) throw erro(409, 'Assento já ocupado nesta sala');
   return dados;

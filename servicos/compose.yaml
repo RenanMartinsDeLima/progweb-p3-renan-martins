@@ -13,6 +13,9 @@ services:
     init: true
     ports:
       - "3102:3102"
+    environment:
+      CLIENTE_URL: http://cliente-service:3101 # no Compose, localhost é o próprio contêiner
+      SALA_URL: http://sala-service:3104
     volumes:
       - dados-ingresso:/dados
   filme-service:
