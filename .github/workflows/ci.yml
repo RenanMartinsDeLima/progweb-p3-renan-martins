@@ -1,0 +1,34 @@
+# Integração contínua: a cada push na main e a cada pull request,
+# o GitHub instala as dependências e roda os testes de cada serviço.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: Testes · ${{ matrix.servico }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false        # se um serviço falhar, os outros continuam
+      matrix:
+        servico:              # uma linha por serviço: cada um vira um job
+          - s11/banco-servicos/clientes-service
+          - s11/banco-servicos/contas-service
+    defaults:
+      run:
+        working-directory: ${{ matrix.servico }}
+    steps:
+      - uses: actions/checkout@v6          # baixa o repositório
+      - uses: actions/setup-node@v7        # instala o Node
+        with:
+          node-version: 22
+      - run: npm ci                        # instala exatamente o que está no package-lock.json
+      - run: npm test                      # se um teste falhar, o job fica vermelho
+

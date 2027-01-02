@@ -1,0 +1,26 @@
+# Sobe os dois serviços com um comando: docker compose up --build
+services:
+  clientes-service:
+    build: ./clientes-service
+    init: true               # repassa o Ctrl+C e o "stop" ao Node, que para na hora
+    ports:
+      - "3101:3101"          # máquina:contêiner
+    environment:
+      CONTAS_URL: http://contas-service:3102   # o outro serviço, pelo nome
+    volumes:
+      - dados-clientes:/dados # o banco sobrevive ao contêiner
+
+  contas-service:
+    build: ./contas-service
+    init: true
+    ports:
+      - "3102:3102"
+    environment:
+      CLIENTES_URL: http://clientes-service:3101 # dentro do Compose, localhost é o próprio contêiner
+    volumes:
+      - dados-contas:/dados
+
+# Um volume por serviço: um banco por serviço
+volumes:
+  dados-clientes:
+  dados-contas:
