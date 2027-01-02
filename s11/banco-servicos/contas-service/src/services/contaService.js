@@ -24,7 +24,7 @@ export const contaService = {
     // Regra que cruza serviços: o cliente precisa existir.
     // Quem sabe disso é o clientes-service. Este serviço pergunta a ele, por HTTP.
     const cliente = await clientesClient.buscarPorId(clienteId);
-    //if (!cliente) throw erro(422, 'Cliente informado não existe');
+    if (!cliente) throw erro(422, 'Cliente informado não existe');
     return contaModel.inserir({ tipo, saldo, clienteId });
   },
 
